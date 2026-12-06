@@ -57,7 +57,7 @@ export async function installPaket(files, onProgress = () => {}) {
       medikamente: (d.karte.medikamente || []).map(pre),
       dosisFilter: Object.fromEntries(Object.entries(d.karte.dosisFilter || {}).map(([k, v]) => [pre(k), v]))
     } : null;
-    await put('dokumente', { id: pre(d.id), titel: d.titel, typ: d.typ || 'sonstiges', stichworte: d.stichworte || [], pdf, text, karte, quelle: d.quelle || '', paketId: pid, erstellt: new Date().toISOString() });
+    await put('dokumente', { id: pre(d.id), titel: d.titel, typ: d.typ || 'sonstiges', stichworte: d.stichworte || [], pdf, text, karte, quelle: d.quelle || '', paketId: pid, ord: i, erstellt: new Date().toISOString() });
   }
   await put('pakete', { ...manifest, id: pid, importiert: new Date().toISOString(), anzahl: { medikamente: meds.length, dokumente: doks.length, massnahmen: mass.length } });
   invalidate();

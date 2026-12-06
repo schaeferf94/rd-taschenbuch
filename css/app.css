@@ -157,3 +157,7 @@ body.locked .tabbar { display: none; }
 .rz-table th:first-child, .rz-table td:first-child { text-align: left; }
 .rz-table tr.hit td { background: var(--blue-soft); font-weight: 700; }
 #updLeiste { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 10px 16px; border-radius: 14px; background: var(--card); box-shadow: 0 4px 20px rgba(0,0,0,.18); font-weight: 600; }
+details.grp > summary { cursor: pointer; list-style: none; padding: 6px 4px; }
+details.grp > summary::-webkit-details-marker { display: none; }
+details.grp > summary::before { content: '▸ '; }
+details.grp[open] > summary::before { content: '▾ '; }

@@ -25,6 +25,9 @@ Reines HTML/CSS/JavaScript (ES-Module), kein Build-Schritt. Statisch hostbar (z.
 Lokal testen: `python3 -m http.server 8000` im Ordner, dann http://localhost:8000
 
 ## Paketformat .rdpaket (ZIP)
+manifest.art: "bereich" (eigener RD-Bereich, wird überall zuerst gezeigt), "nachschlagen" (nur Originalseiten + Volltext) oder leer (Ausbildung/sonstiges).
+Medikament.rechner[]: Dosisrechner-Einträge, Schema siehe Kopf von js/rechner.js (regeln mg/kg oder fest, max, zubereitungen mg/ml, perfusor, einheit "ml", tabelle zum Gegencheck, abweichung).
+
 ```
 manifest.json     { "format":"rdpaket", "formatVersion":1, "id", "name", "version", "gueltigAb", "herausgeber", "hinweis" }
 medikamente.json  [ { id, name, wirkstoff, handelsnamen[], synonyme[], gruppe, vorhaltung, kiHervorgehoben,

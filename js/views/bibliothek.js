@@ -5,23 +5,26 @@ import { renderPdf, extractText } from '../pdf.js';
 import { istFavorit, toggleFavorit, merkeGeoeffnet } from '../merken.js';
 import { renderSchritte, setVorauswahl, KARTE_HILFE, parseKarte } from '../karte.js';
 import { row } from './suche.js';
+import { paketInfo, gruppiere } from '../paket.js';
 
 let filter = 'alle';
 const hatKarte = (d) => !!(d.karte && (d.karte.text || '').trim());
 
 export async function renderList(el) {
   const doks = (await all('dokumente')).sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
+  const info = await paketInfo();
   const draw = () => {
     const list = doks.filter((d) => filter === 'alle' || (filter === 'karten' ? hatKarte(d) : d.typ === filter));
+    const gruppen = gruppiere(list, info).map((g) => (g.art === 'nachschlagen' ? { ...g, list: [...g.list].sort((a, b) => (a.ord ?? 0) - (b.ord ?? 0)) } : g));
     el.innerHTML = html`
       <div class="head"><h1>Bibliothek</h1><a class="btn primary" href="#/bibliothek/neu">+ Neu</a></div>
       <div class="seg" role="group" aria-label="Filter">
         ${[['alle', 'Alle'], ['karten', 'Karten'], ['algorithmus', 'Algorithmen'], ['schema', 'Schemata'], ['sop', 'SOPs']].map(([k, l]) => html`<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`)}
       </div>
-      <div class="card list">
-        ${list.length ? list.map((d) => row({ kind: 'dokument', id: d.id, obj: d, title: d.titel }))
-          : html`<div class="empty">${filter === 'karten' ? 'Noch keine Taschenkarten. Öffne ein eigenes Dokument › Bearbeiten, um eine Karte anzulegen.' : 'Noch keine Dokumente. Lade eigene PDFs hoch oder importiere ein Paket unter Mehr › Inhaltspakete.'}</div>`}
-      </div>
+      ${list.length ? gruppen.map((g) => html`<details class="grp"${g.rang <= 1 || g.art === 'eigen' || gruppen.length === 1 ? ' open' : ''}>
+          <summary class="section-title">${g.name}${g.art === 'bereich' ? ' · mein Bereich' : ''} <span class="tag">${g.list.length}</span></summary>
+          <div class="card list">${g.list.map((d) => row({ kind: 'dokument', id: d.id, obj: d, title: d.titel }))}</div></details>`)
+        : html`<div class="card list">`}${list.length ? '' : html`<div class="empty">${filter === 'karten' ? 'Noch keine Taschenkarten. Öffne ein eigenes Dokument › Bearbeiten, um eine Karte anzulegen.' : 'Noch keine Dokumente. Lade eigene PDFs hoch oder importiere ein Paket unter Mehr › Inhaltspakete.'}</div></div>`}
       <p class="hint">${doks.length} Dokument(e), davon ${doks.filter(hatKarte).length} mit Taschenkarte. Alles bleibt auf diesem Gerät.</p>`.s;
   };
   draw();

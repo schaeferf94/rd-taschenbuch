@@ -20,7 +20,9 @@ let index = null;
 export function invalidate() { index = null; }
 
 async function build() {
-  const [doks, meds, mass] = await Promise.all([all('dokumente'), all('medikamente'), all('massnahmen')]);
+  const [doks, meds, mass, pakete] = await Promise.all([all('dokumente'), all('medikamente'), all('massnahmen'), all('pakete')]);
+  const art = new Map(pakete.map((p) => [p.id, p.art]));
+  const bonus = (o) => (art.get(o.paketId) === 'bereich' ? 2 : !o.paketId || art.get(o.paketId) !== 'nachschlagen' ? 1 : 0);
   const items = [];
   for (const d of doks) {
     items.push({
@@ -39,7 +41,7 @@ async function build() {
   for (const x of mass) {
     items.push({ kind: 'massnahme', id: x.id, title: x.name, sub: x.kategorie || 'Maßnahme', obj: x, strong: words(x.name, x.synonyme, x.kategorie), weak: [] });
   }
-  for (const it of items) { it.strongSet = new Set(it.strong); it.weakSet = new Set(it.weak); }
+  for (const it of items) { it.strongSet = new Set(it.strong); it.weakSet = new Set(it.weak); it.bonus = bonus(it.obj); }
   return items;
 }
 
@@ -63,7 +65,7 @@ export async function search(query) {
       if (!s) { ok = false; break; }
       score += s;
     }
-    if (ok) res.push({ ...it, score });
+    if (ok) res.push({ ...it, score: score + it.bonus });
   }
   res.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title, 'de'));
   return res;

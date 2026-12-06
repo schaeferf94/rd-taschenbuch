@@ -14,10 +14,12 @@ export function link(kind, id) {
   if (kind === 'massnahme') return '#/logbuch/neu';
   return '#/dok/' + encodeURIComponent(id);
 }
+let PAKNAME = new Map();
+const pk = (o) => (o?.paketId && PAKNAME.get(o.paketId) ? ' · ' + PAKNAME.get(o.paketId) : '');
 function subtitle(r) {
-  if (r.kind === 'dokument') return (DOKTYPEN[r.obj.typ] || DOKTYPEN.sonstiges).label + (r.obj.karte?.text ? ' · Taschenkarte' : '') + (r.obj.stichworte?.length ? ' · ' + r.obj.stichworte.join(', ') : '');
+  if (r.kind === 'dokument') return (DOKTYPEN[r.obj.typ] || DOKTYPEN.sonstiges).label + (r.obj.karte?.text ? ' · Taschenkarte' : '') + pk(r.obj) + (r.obj.stichworte?.length ? ' · ' + r.obj.stichworte.slice(0, 4).join(', ') : '');
   if (r.kind === 'massnahme') return 'Maßnahme · ' + (r.obj.kategorie || '');
-  return r.sub || 'Medikament';
+  return (r.sub || 'Medikament') + pk(r.obj);
 }
 export function row(r) {
   return html`<a class="row" href="${link(r.kind, r.id)}">${badge(r.kind, r.obj)}<span class="main"><span class="title">${r.title}</span><span class="sub">${subtitle(r)}</span></span><span class="chev" aria-hidden="true">›</span></a>`;
@@ -27,7 +29,9 @@ let letzteSuche = '';
 
 export async function render(el) {
   const pakete = await all('pakete');
-  const paketName = pakete.length ? pakete.map((p) => `${p.name} ${p.version || ''}`).join(', ') : 'kein Paket';
+  PAKNAME = new Map(pakete.map((p) => [p.id, p.name.split(/[:(]/)[0].trim()]));
+  const bereich = pakete.find((p) => p.art === 'bereich');
+  const paketName = !pakete.length ? 'kein Paket' : bereich ? `${bereich.name.split(' (')[0]}${pakete.length > 1 ? ' + ' + (pakete.length - 1) : ''}` : `${pakete.length} Paket${pakete.length > 1 ? 'e' : ''}`;
   el.innerHTML = html`
     <div class="head"><h1>Suche</h1><span class="pill">${paketName}</span></div>
     <label class="search">
