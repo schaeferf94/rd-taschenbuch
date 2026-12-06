@@ -8,6 +8,7 @@ export async function renderList(el) {
   const meds = (await all('medikamente')).sort((a, b) => a.name.localeCompare(b.name, 'de'));
   el.innerHTML = html`
     <div class="head"><h1>Medikamente</h1></div>
+    ${meds.some((m) => m.rechner?.length) ? html`<a class="btn primary block" href="#/rechner">Dosisrechner</a>` : ''}
     <div class="card list">
       ${meds.length ? meds.map((m) => row({ kind: 'medikament', id: m.id, obj: m, title: m.name, sub: [m.wirkstoff, m.gruppe].filter(Boolean).join(' · ') }))
         : html`<div class="empty">Noch keine Medikamente. Medikamentenkarten kommen aus einem Inhaltspaket (Mehr › Inhaltspakete).</div>`}
@@ -51,7 +52,7 @@ export async function renderDetail(el, id) {
             <div class="hint" style="padding:0">${[r.weg, r.quelle ? 'Quelle: ' + r.quelle : ''].filter(Boolean).join(' · ')}</div></div>`)
           : html`<div class="empty">Keine Dosierung für diese Gruppe im Paket.</div>`}
         </div>
-        <a class="row" href="#/mehr/bald" style="color:var(--blue);font-weight:600;border-top:.5px solid var(--sep)"><span class="main">Dosisrechner (folgt in Phase 3)</span><span aria-hidden="true">›</span></a>
+        ${m.rechner?.length ? html`<a class="row" href="#/rechner/${encodeURIComponent(m.id)}" style="color:var(--blue);font-weight:600;border-top:.5px solid var(--sep)"><span class="main">Dosis berechnen</span><span aria-hidden="true">›</span></a>` : ''}
       </div>
       <div class="card pad kv">
         ${[['Indikationen', m.indikationen], ['Kontraindikationen', m.kontraindikationen], ['Wiederholung', m.wiederholung], ['Vorbereitung', m.vorbereitung], ['UAW', m.uaw], ['Wechselwirkungen', m.wechselwirkungen], ['Wirkung', m.wirkung], ['Hinweise', m.hinweise]]

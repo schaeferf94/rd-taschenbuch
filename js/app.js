@@ -6,6 +6,7 @@ import * as bibliothek from './views/bibliothek.js';
 import * as medikamente from './views/medikamente.js';
 import * as logbuch from './views/logbuch.js';
 import * as mehr from './views/mehr.js';
+import * as rechner from './views/rechner.js';
 
 const view = document.getElementById('view');
 
@@ -18,6 +19,8 @@ const ROUTES = [
   [/^\/dok\/([^/]+)$/, 'bibliothek', bibliothek.renderDetail],
   [/^\/medikamente$/, 'medikamente', medikamente.renderList],
   [/^\/med\/([^/]+)$/, 'medikamente', medikamente.renderDetail],
+  [/^\/rechner$/, 'medikamente', rechner.render],
+  [/^\/rechner\/([^/]+)$/, 'medikamente', rechner.render],
   [/^\/logbuch$/, 'logbuch', logbuch.renderList],
   [/^\/logbuch\/neu$/, 'logbuch', logbuch.renderEdit],
   [/^\/logbuch\/auswertung$/, 'logbuch', logbuch.renderAuswertung],

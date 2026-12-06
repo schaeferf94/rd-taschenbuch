@@ -1,6 +1,6 @@
 // Service Worker: hält die App offline verfügbar.
 // Bei jeder Änderung an App-Dateien VERSION hochzählen, damit Geräte das Update laden.
-const VERSION = 'v0.2.1';
+const VERSION = 'v0.3.0';
 const CACHE = 'rd-app-' + VERSION;
 const FILES = [
   './',
@@ -17,7 +17,7 @@ const FILES = [
   'js/pdf.js',
   'js/beispiel.js',
   'js/merken.js',
-  'js/karte.js',
+  'js/karte.js', 'js/rechner.js', 'js/views/rechner.js',
   'js/views/suche.js',
   'js/views/bibliothek.js',
   'js/views/medikamente.js',

@@ -4,7 +4,7 @@ import { installBeispiel, importPaketFile, removePaket, beispielPaketBlob } from
 import { exportBackup, restoreBackup } from '../backup.js';
 import { pinConfig, setPin, removePin, updatePinOptions, checkPin, lockNow } from '../pin.js';
 
-export const APP_VERSION = '0.2.1';
+export const APP_VERSION = '0.3.0';
 
 async function backupStatus() {
   const letztes = await getSetting('letztesBackup');
@@ -28,8 +28,9 @@ export async function render(el) {
     </div>
     <div><div class="section-title">Kommt in späteren Phasen</div>
     <div class="card list">
-      ${['Dosisrechner + SOP-Dosistabelle', 'Nachweis-PDF fürs Logbuch', 'Einsatzwerkzeuge (Perfusor, Rea-Timer, Scores)', 'Kontakte mit Direktanruf', 'Fortbildungsnachweis', 'Kommunikationshilfe'].map((t) => html`<a class="row" href="#/mehr/bald"><span class="main"><span class="title" style="color:var(--muted)">${t}</span></span><span class="chev">›</span></a>`)}
+      ${['Nachweis-PDF fürs Logbuch', 'Einsatzwerkzeuge (Perfusor, Rea-Timer, Scores)', 'Kontakte mit Direktanruf', 'Fortbildungsnachweis', 'Kommunikationshilfe'].map((t) => html`<a class="row" href="#/mehr/bald"><span class="main"><span class="title" style="color:var(--muted)">${t}</span></span><span class="chev">›</span></a>`)}
     </div></div>
+    <div class="card list"><a class="row" href="#/rechner"><span class="main"><span class="title">Dosisrechner</span><span class="sub">mg und ml aus Gewicht, mit Gegencheck-Tabelle</span></span><span class="chev">›</span></a></div>
     <div class="card list"><a class="row" href="#/mehr/info"><span class="main"><span class="title">Über diese App</span><span class="sub">Version ${APP_VERSION} · Hinweise</span></span><span class="chev">›</span></a></div>
     ${pin ? html`<button type="button" class="btn block" id="lock">Jetzt sperren</button>` : ''}`.s;
   const showUpd = () => {
@@ -51,7 +52,7 @@ export async function renderSub(el, sub) {
   if (sub === 'info') return renderInfo(el, back);
   el.innerHTML = html`${back}<h1 style="font-size:28px">Kommt bald</h1>
     <div class="card pad"><p style="margin:0;line-height:1.45">Diese Funktion ist im Konzept geplant und wird in einer späteren Phase gebaut:</p>
-    <ol style="margin:0;padding-left:20px;line-height:1.6"><li>Bibliothek + Suche + Taschenkarten ✓</li><li>Inhaltspakete + Medikamentenkarten ✓</li><li>Dosisrechner + SOP-Dosistabelle</li><li>Logbuch + Auswertung (Grundversion ✓) + Nachweis-PDF</li><li>Einsatzwerkzeuge</li><li>Kontakte, Fortbildung, Kommunikationshilfe</li></ol></div>`.s;
+    <ol style="margin:0;padding-left:20px;line-height:1.6"><li>Bibliothek + Suche + Taschenkarten ✓</li><li>Inhaltspakete + Medikamentenkarten ✓</li><li>Dosisrechner + Gegencheck-Tabelle ✓</li><li>Logbuch + Auswertung (Grundversion ✓) + Nachweis-PDF</li><li>Einsatzwerkzeuge</li><li>Kontakte, Fortbildung, Kommunikationshilfe</li></ol></div>`.s;
 }
 
 async function renderPakete(el, back) {
