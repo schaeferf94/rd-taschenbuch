@@ -26,7 +26,7 @@ async function build() {
     items.push({
       kind: 'dokument', id: d.id, title: d.titel, sub: d.typ, obj: d,
       strong: words(d.titel, d.stichworte),
-      weak: words(d.text ? d.text.slice(0, 200000) : '')
+      weak: words(d.text ? d.text.slice(0, 200000) : '', d.karte?.text, d.karte?.merke, d.karte?.massnahmen)
     });
   }
   for (const m of meds) {

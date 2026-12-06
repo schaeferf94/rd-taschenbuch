@@ -130,3 +130,20 @@ body.locked .tabbar { display: none; }
   #toast { bottom: 24px; }
 }
 #results { display: flex; flex-direction: column; gap: 16px; }
+/* Taschenkarten */
+.k-card { background: var(--card); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.k-schritt { display: flex; gap: 10px; align-items: flex-start; font-size: 17px; line-height: 1.35; }
+.k-nr { flex: none; width: 28px; height: 28px; border-radius: 14px; background: var(--red); color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: -1px; }
+.k-schritt.frage .k-nr { background: var(--blue); }
+.k-schritt.frage .k-body > div:first-child { font-weight: 600; }
+.k-body { flex: 1; min-width: 0; }
+.k-zweige { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; margin-top: 6px; }
+.k-zweig { background: var(--fill); border-radius: 10px; padding: 8px 10px; font-size: 15px; }
+.k-achtung { background: var(--red-soft); color: var(--red-text); border-radius: 10px; padding: 8px 12px; font-size: 15px; font-weight: 600; }
+.k-info { color: var(--muted); font-size: 14px; padding-left: 38px; }
+.k-titel { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .3px; padding-top: 4px; }
+.check { display: flex; align-items: center; gap: 12px; padding: 8px 14px; min-height: 48px; cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--blue); flex: none; }
+.check .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.check .sub { font-size: 13px; color: var(--muted); }
+.check a { color: var(--blue); font-size: 14px; flex: none; }

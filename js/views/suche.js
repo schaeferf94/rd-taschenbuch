@@ -15,7 +15,7 @@ export function link(kind, id) {
   return '#/dok/' + encodeURIComponent(id);
 }
 function subtitle(r) {
-  if (r.kind === 'dokument') return (DOKTYPEN[r.obj.typ] || DOKTYPEN.sonstiges).label + (r.obj.stichworte?.length ? ' · ' + r.obj.stichworte.join(', ') : '');
+  if (r.kind === 'dokument') return (DOKTYPEN[r.obj.typ] || DOKTYPEN.sonstiges).label + (r.obj.karte?.text ? ' · Taschenkarte' : '') + (r.obj.stichworte?.length ? ' · ' + r.obj.stichworte.join(', ') : '');
   if (r.kind === 'massnahme') return 'Maßnahme · ' + (r.obj.kategorie || '');
   return r.sub || 'Medikament';
 }

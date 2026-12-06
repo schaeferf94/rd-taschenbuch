@@ -80,8 +80,10 @@ async function start() {
           }
         });
       });
+      // Nur bei einem Update neu laden, nicht beim allerersten Installieren
+      const hatteController = !!navigator.serviceWorker.controller;
       let reloading = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading) { reloading = true; location.reload(); } });
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatteController && !reloading) { reloading = true; location.reload(); } });
     } catch (e) { console.warn('Service Worker nicht registriert', e); }
   }
 }

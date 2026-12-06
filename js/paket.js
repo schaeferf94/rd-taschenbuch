@@ -2,7 +2,8 @@
 //   manifest.json      { format:"rdpaket", formatVersion:1, id, name, version, gueltigAb, herausgeber }
 //   medikamente.json   [ { id, name, wirkstoff, handelsnamen[], synonyme[], gruppe, vorhaltung, kiHervorgehoben,
 //                          indikationen, kontraindikationen, uaw, hinweise, dosierungen:[{gruppe:"erw"|"kind", indikation, dosis, weg, freigabe, quelle}] } ]
-//   dokumente.json     [ { id, titel, typ:"algorithmus"|"schema"|"sop"|"sonstiges", stichworte[], datei:"pdf/xyz.pdf" } ]
+//   dokumente.json     [ { id, titel, typ:"algorithmus"|"schema"|"sop"|"sonstiges", stichworte[], datei:"pdf/xyz.pdf",
+//                          karte?: { text, merke, medikamente:[medId], massnahmen:[Name] } } ]   (Kartenformat: js/karte.js)
 //   massnahmen.json    [ { id, name, kategorie } ]
 //   pdf/…              die PDFs
 // Ein Paket mit gleicher id ersetzt beim Import das alte. Eigene Uploads (ohne paketId) bleiben unberührt.
@@ -48,7 +49,8 @@ export async function installPaket(files, onProgress = () => {}) {
     const bytes = d.datei ? files[d.datei] : null;
     const pdf = bytes ? new Blob([bytes], { type: 'application/pdf' }) : null;
     const text = pdf ? await extractText(pdf) : '';
-    await put('dokumente', { id: pre(d.id), titel: d.titel, typ: d.typ || 'sonstiges', stichworte: d.stichworte || [], pdf, text, paketId: pid, erstellt: new Date().toISOString() });
+    const karte = d.karte ? { ...d.karte, medikamente: (d.karte.medikamente || []).map(pre) } : null;
+    await put('dokumente', { id: pre(d.id), titel: d.titel, typ: d.typ || 'sonstiges', stichworte: d.stichworte || [], pdf, text, karte, paketId: pid, erstellt: new Date().toISOString() });
   }
   await put('pakete', { ...manifest, id: pid, importiert: new Date().toISOString(), anzahl: { medikamente: meds.length, dokumente: doks.length, massnahmen: mass.length } });
   invalidate();

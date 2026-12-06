@@ -59,9 +59,36 @@ export const BEISPIEL_MASSNAHMEN = [
 ].map(([name, kategorie]) => ({ id: 'm-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, kategorie }));
 
 export const BEISPIEL_DOKUMENTE = [
-  { id: 'algo-rea-erw', titel: 'Reanimation Erwachsene (Platzhalter)', typ: 'algorithmus', stichworte: ['rea', 'cpr', 'herzstillstand', 'kammerflimmern'], datei: 'pdf/rea.pdf' },
-  { id: 'algo-anaphylaxie', titel: 'Anaphylaxie (Platzhalter)', typ: 'algorithmus', stichworte: ['allergie', 'schock'], datei: 'pdf/anaphylaxie.pdf' },
-  { id: 'schema-abcde', titel: 'ABCDE-Schema (Platzhalter)', typ: 'schema', stichworte: ['abcde', 'primary survey', 'untersuchung'], datei: 'pdf/abcde.pdf' }
+  {
+    id: 'algo-rea-erw', titel: 'Reanimation Erwachsene (Platzhalter)', typ: 'algorithmus', stichworte: ['rea', 'cpr', 'herzstillstand', 'kammerflimmern'], datei: 'pdf/rea.pdf',
+    karte: {
+      merke: 'Platzhalter: Kernaussage der SOP',
+      text: [
+        'Bewusstsein und Atmung prüfen',
+        'CPR 30:2 beginnen, Defi anschließen',
+        '? Rhythmus schockbar?',
+        '> Ja: Schock, sofort CPR 2 min',
+        '> Nein: CPR 2 min',
+        'Zugang i.v. oder i.o.',
+        'Medikamente laut SOP (Platzhalter)',
+        '! Platzhalter: Unterbrechungen der Thoraxkompression kurz halten',
+        '# Reversible Ursachen',
+        'i Platzhalter: Liste laut SOP'
+      ].join('\n'),
+      medikamente: ['adrenalin', 'amiodaron'],
+      massnahmen: ['Thoraxkompression', 'Defibrillation', 'i.v.-Zugang', 'i.o.-Zugang', 'Larynxtubus', 'Beutel-Masken-Beatmung']
+    }
+  },
+  {
+    id: 'algo-anaphylaxie', titel: 'Anaphylaxie (Platzhalter)', typ: 'algorithmus', stichworte: ['allergie', 'schock'], datei: 'pdf/anaphylaxie.pdf',
+    karte: {
+      text: 'Allergen entfernen, wenn möglich\n? Stadium (Platzhalter)\n> Leicht: Maßnahmen laut SOP\n> Schwer: Maßnahmen laut SOP\nMedikamente laut SOP (Platzhalter)\n! Platzhalter-Warnhinweis',
+      medikamente: ['adrenalin', 'salbutamol'],
+      massnahmen: ['i.v.-Zugang']
+    }
+  },
+  { id: 'schema-abcde', titel: 'ABCDE-Schema (Platzhalter)', typ: 'schema', stichworte: ['abcde', 'primary survey', 'untersuchung'], datei: 'pdf/abcde.pdf',
+    karte: { text: 'A – Airway: Atemweg frei?\nB – Breathing: Atmung, SpO2\nC – Circulation: Puls, Rekap, Blutung\nD – Disability: GCS, Pupillen, BZ\nE – Exposure: Entkleiden, Wärmeerhalt', medikamente: [], massnahmen: ['Blutzuckermessung', '12-Kanal-EKG'] } }
 ];
 
 // Erzeugt ein einfaches einseitiges PDF mit ein paar Textzeilen (nur ASCII/Latin-1).

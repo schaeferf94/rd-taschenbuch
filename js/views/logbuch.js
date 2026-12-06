@@ -2,6 +2,7 @@
 // Bewusst keine Felder für Alter, Geschlecht, Diagnose, Ort oder Uhrzeit.
 import { html, uid, toast, fmtDate, todayISO } from '../util.js';
 import { all, get, put, del, getSetting, setSetting } from '../db.js';
+import { takeVorauswahl } from '../karte.js';
 
 const DIENSTE = ['Tagdienst', 'Nachtdienst', '24h-Dienst', 'Sonstiger Dienst'];
 const EINSATZARTEN_STANDARD = ['Notfall internistisch', 'Notfall chirurgisch/Trauma', 'Notfall Kind', 'Reanimation', 'Krankentransport', 'Verlegung', 'Fehleinsatz', 'Sonstiges'];
@@ -28,13 +29,14 @@ export async function renderEdit(el, id) {
   const e = id && id !== 'neu' ? await get('logbuch', id) : null;
   const [massnahmen, meds, arten] = await Promise.all([all('massnahmen'), all('medikamente'), einsatzarten()]);
   const letzterDienst = await getSetting('letzterDienst', DIENSTE[0]);
+  const vor = e ? null : takeVorauswahl();
   const state = {
     datum: e?.datum || todayISO(),
     dienst: e?.dienst || letzterDienst,
     einsatznummer: e?.einsatznummer || '',
-    einsatzart: e?.einsatzart || '',
-    massnahmen: new Set(e?.massnahmen || []),
-    medikamente: new Map((e?.medikamente || []).map((m) => [m.name, m.dosis || ''])),
+    einsatzart: e?.einsatzart || vor?.einsatzart || '',
+    massnahmen: new Set(e?.massnahmen || vor?.massnahmen || []),
+    medikamente: new Map((e?.medikamente || (vor?.medikamente || []).map((name) => ({ name }))).map((m) => [m.name, m.dosis || ''])),
     notiz: e?.notiz || ''
   };
   // Maßnahmen-/Medikamentenliste: aus Paketen + eigene, eindeutig nach Name
@@ -45,6 +47,7 @@ export async function renderEdit(el, id) {
     el.innerHTML = html`
       <div class="head"><a class="back" href="#/logbuch">‹ Logbuch</a></div>
       <h1 style="font-size:28px">${e ? 'Eintrag bearbeiten' : 'Einsatz erfassen'}</h1>
+      ${vor?.quelle ? html`<div class="hint" style="padding:0">Vorausgewählt aus Taschenkarte „${vor.quelle}“</div>` : ''}
       <form id="f" style="display:flex;flex-direction:column;gap:16px">
         <div class="card pad">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
