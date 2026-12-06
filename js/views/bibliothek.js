@@ -32,12 +32,14 @@ export async function renderList(el) {
 }
 
 let ansichtPdf = false;
+let ansichtId = null;
 let gruppe = 'erw';
 
 export async function renderDetail(el, id) {
   const d = await get('dokumente', id);
   if (!d) { el.innerHTML = '<h1>Nicht gefunden</h1>'; return; }
   merkeGeoeffnet('dokument', id);
+  if (ansichtId !== id) { ansichtPdf = false; ansichtId = id; }
   let fav = await istFavorit('dokument', id);
   const t = DOKTYPEN[d.typ] || DOKTYPEN.sonstiges;
   const karte = hatKarte(d) ? d.karte : null;
@@ -56,7 +58,9 @@ export async function renderDetail(el, id) {
       <div class="head" style="padding:0 4px 6px"><span class="section-title" style="padding:0">Medikamente</span>
         ${hatKind ? html`<div class="seg" style="min-width:180px"><button type="button" data-g="erw" aria-pressed="${gruppe === 'erw'}">Erw.</button><button type="button" data-g="kind" aria-pressed="${gruppe === 'kind'}">Kind</button></div>` : ''}</div>
       <div class="card list">${meds.map((m) => {
-        const dos = (m.dosierungen || []).filter((x) => (x.gruppe || 'erw') === gruppe);
+        const filt = (karte.dosisFilter || {})[m.id];
+        const passt = (x) => !filt || filt.split('|').some((w) => (x.indikation || '').toLowerCase().includes(w.toLowerCase()));
+        const dos = (m.dosierungen || []).filter((x) => (x.gruppe || 'erw') === gruppe && passt(x));
         return html`<label class="check"><input type="checkbox" data-med="${m.name}" ${abgehakt.med.has(m.name) ? 'checked' : ''}>
           <span class="main"><b>${m.name}</b>${dos.length ? dos.map((x) => html`<span class="dose" style="font-size:14px">${x.dosis}${x.weg ? ' · ' + x.weg : ''}</span><span class="sub">${x.indikation}${x.quelle ? ' · Quelle: ' + x.quelle : ''}</span>`) : html`<span class="sub">keine Dosis für diese Gruppe hinterlegt</span>`}</span>
           <a href="#/med/${encodeURIComponent(m.id)}">Karte ›</a></label>`;
@@ -79,6 +83,7 @@ export async function renderDetail(el, id) {
         : html`<div class="card"><div class="empty">Kein PDF hinterlegt.</div></div>${editLink}`)
       : html`${kartenHtml()}${editLink ? html`<div class="btns">${editLink}</div>` : ''}`}
       ${!karte && !d.paketId ? html`<p class="hint">Tipp: Unter „Bearbeiten“ kannst du eine Taschenkarte zu diesem Dokument anlegen.</p>` : ''}
+      ${d.quelle ? html`<p class="hint">Quelle: ${d.quelle}</p>` : ''}
       ${d.paketId ? '' : html`<p class="hint">Hinzugefügt am ${fmtDate(d.erstellt)}${d.pdf && !d.text ? ' · kein durchsuchbarer Text im PDF (z. B. Scan). Stichworte helfen bei der Suche.' : ''}</p>`}`.s;
     if (showPdf && d.pdf) {
       renderPdf(d.pdf, el.querySelector('#pages')).catch((err) => {

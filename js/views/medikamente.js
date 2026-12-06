@@ -1,4 +1,5 @@
 import { html, toast } from '../util.js';
+import { renderPdf } from '../pdf.js';
 import { all, get } from '../db.js';
 import { istFavorit, toggleFavorit, merkeGeoeffnet } from '../merken.js';
 import { row } from './suche.js';
@@ -25,6 +26,7 @@ export async function renderDetail(el, id) {
   const hatKind = dos.some((d) => d.gruppe === 'kind');
   if (!hatKind) gruppe = 'erw';
 
+  let zeigeOrig = false;
   const draw = () => {
     const rows = dos.filter((d) => (d.gruppe || 'erw') === gruppe);
     el.innerHTML = html`
@@ -52,15 +54,21 @@ export async function renderDetail(el, id) {
         <a class="row" href="#/mehr/bald" style="color:var(--blue);font-weight:600;border-top:.5px solid var(--sep)"><span class="main">Dosisrechner (folgt in Phase 3)</span><span aria-hidden="true">›</span></a>
       </div>
       <div class="card pad kv">
-        ${[['Indikationen', m.indikationen], ['Kontraindikationen', m.kontraindikationen], ['UAW', m.uaw], ['Hinweise', m.hinweise]]
+        ${[['Indikationen', m.indikationen], ['Kontraindikationen', m.kontraindikationen], ['Wiederholung', m.wiederholung], ['Vorbereitung', m.vorbereitung], ['UAW', m.uaw], ['Wechselwirkungen', m.wechselwirkungen], ['Wirkung', m.wirkung], ['Hinweise', m.hinweise]]
           .filter(([, v]) => v).map(([k, v]) => html`<div><div class="k">${k}</div><div class="v">${v}</div></div>`)}
       </div>
-      <p class="hint">Quelle: ${paket ? `${paket.name} · Version ${paket.version || '?'}${paket.gueltigAb ? ' · gültig ab ' + paket.gueltigAb.split('-').reverse().join('.') : ''}` : (m.quelle || 'unbekannt')}</p>`.s;
+      ${m.pdf ? html`<button type="button" class="btn block" id="orig">${zeigeOrig ? 'Original-Blatt ausblenden' : 'Original-Blatt anzeigen'}</button>${zeigeOrig ? html`<div class="pdf-pages" id="origPages"><div class="empty">Wird geladen …</div></div>` : ''}` : ''}
+      <p class="hint">Quelle: ${m.quelle ? m.quelle + ' · ' : ''}${paket ? `${paket.name} · Version ${paket.version || '?'}${paket.gueltigAb ? ' · gültig ab ' + paket.gueltigAb.split('-').reverse().join('.') : ''}` : (m.quelle || 'unbekannt')}</p>`.s;
   };
   draw();
   el.onclick = async (e) => {
     const g = e.target.closest('[data-g]');
     if (g) { gruppe = g.dataset.g; draw(); return; }
+    if (e.target.closest('#orig')) {
+      zeigeOrig = !zeigeOrig; const y = window.scrollY; draw(); window.scrollTo(0, y);
+      if (zeigeOrig) renderPdf(m.pdf, el.querySelector('#origPages')).then(() => el.querySelector('#origPages').scrollIntoView({ behavior: 'smooth' })).catch((err) => { el.querySelector('#origPages').innerHTML = html`<div class="warn">${err.message}</div>`.s; });
+      return;
+    }
     if (e.target.closest('#fav')) {
       const on = await toggleFavorit('medikament', id);
       fav = on;

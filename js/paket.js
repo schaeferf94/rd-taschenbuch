@@ -3,7 +3,7 @@
 //   medikamente.json   [ { id, name, wirkstoff, handelsnamen[], synonyme[], gruppe, vorhaltung, kiHervorgehoben,
 //                          indikationen, kontraindikationen, uaw, hinweise, dosierungen:[{gruppe:"erw"|"kind", indikation, dosis, weg, freigabe, quelle}] } ]
 //   dokumente.json     [ { id, titel, typ:"algorithmus"|"schema"|"sop"|"sonstiges", stichworte[], datei:"pdf/xyz.pdf",
-//                          karte?: { text, merke, medikamente:[medId], massnahmen:[Name] } } ]   (Kartenformat: js/karte.js)
+//                          karte?: { text, merke, medikamente:[medId], massnahmen:[Name], dosisFilter?:{medId:"Indikation|…"} } } ]   (Kartenformat: js/karte.js)
 //   massnahmen.json    [ { id, name, kategorie } ]
 //   pdf/…              die PDFs
 // Ein Paket mit gleicher id ersetzt beim Import das alte. Eigene Uploads (ohne paketId) bleiben unberührt.
@@ -41,7 +41,10 @@ export async function installPaket(files, onProgress = () => {}) {
 
   await removePaket(pid);
   const pre = (id) => `${pid}:${id}`;
-  await putMany('medikamente', meds.map((m) => ({ ...m, id: pre(m.id), paketId: pid })));
+  await putMany('medikamente', meds.map((m) => {
+    const bytes = m.datei ? files[m.datei] : null;
+    return { ...m, id: pre(m.id), paketId: pid, pdf: bytes ? new Blob([bytes], { type: 'application/pdf' }) : null };
+  }));
   await putMany('massnahmen', mass.map((m) => ({ ...m, id: pre(m.id), paketId: pid })));
   let i = 0;
   for (const d of doks) {
@@ -49,8 +52,12 @@ export async function installPaket(files, onProgress = () => {}) {
     const bytes = d.datei ? files[d.datei] : null;
     const pdf = bytes ? new Blob([bytes], { type: 'application/pdf' }) : null;
     const text = pdf ? await extractText(pdf) : '';
-    const karte = d.karte ? { ...d.karte, medikamente: (d.karte.medikamente || []).map(pre) } : null;
-    await put('dokumente', { id: pre(d.id), titel: d.titel, typ: d.typ || 'sonstiges', stichworte: d.stichworte || [], pdf, text, karte, paketId: pid, erstellt: new Date().toISOString() });
+    const karte = d.karte ? {
+      ...d.karte,
+      medikamente: (d.karte.medikamente || []).map(pre),
+      dosisFilter: Object.fromEntries(Object.entries(d.karte.dosisFilter || {}).map(([k, v]) => [pre(k), v]))
+    } : null;
+    await put('dokumente', { id: pre(d.id), titel: d.titel, typ: d.typ || 'sonstiges', stichworte: d.stichworte || [], pdf, text, karte, quelle: d.quelle || '', paketId: pid, erstellt: new Date().toISOString() });
   }
   await put('pakete', { ...manifest, id: pid, importiert: new Date().toISOString(), anzahl: { medikamente: meds.length, dokumente: doks.length, massnahmen: mass.length } });
   invalidate();
