@@ -4,7 +4,7 @@ import { installBeispiel, importPaketFile, removePaket, beispielPaketBlob } from
 import { exportBackup, restoreBackup } from '../backup.js';
 import { pinConfig, setPin, removePin, updatePinOptions, checkPin, lockNow } from '../pin.js';
 
-export const APP_VERSION = '0.3.1';
+export const APP_VERSION = '0.3.2';
 
 async function backupStatus() {
   const letztes = await getSetting('letztesBackup');
@@ -59,7 +59,7 @@ async function renderPakete(el, back) {
   const pakete = await all('pakete');
   el.innerHTML = html`${back}<h1 style="font-size:28px">Inhaltspakete</h1>
     <p class="hint">Die App selbst ist inhaltsneutral. Medikamentenkarten, Algorithmen und Maßnahmenlisten kommen als Paketdatei (.rdpaket), z. B. für deinen Rettungsdienstbereich.</p>
-    <div class="card list">${pakete.length ? pakete.map((p) => html`<div class="row" style="cursor:default"><span class="main"><span class="title">${p.name} <span class="tag">${p.version || ''}</span></span>
+    <div class="card list">${pakete.length ? pakete.map((p) => html`<div class="row" style="cursor:default"><span class="main"><span class="title">${p.name} <span class="tag">${p.version || ''}</span>${p.art === 'bereich' ? html` <span class="tag green">mein Bereich</span>` : p.art === 'nachschlagen' ? html` <span class="tag">Nachschlagen</span>` : ''}</span>
       <span class="sub">${p.anzahl ? `${p.anzahl.medikamente} Medikamente · ${p.anzahl.dokumente} Dokumente · ${p.anzahl.massnahmen} Maßnahmen` : ''} · importiert ${fmtDate(p.importiert)}</span></span>
       <button type="button" class="btn danger" data-rm="${p.id}">Entfernen</button></div>`) : html`<div class="empty">Kein Paket installiert.</div>`}</div>
     <div class="btns"><button type="button" class="btn primary" id="imp">Paket importieren</button><button type="button" class="btn" id="bsp">Beispielpaket laden</button></div>

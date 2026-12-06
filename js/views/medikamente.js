@@ -3,16 +3,17 @@ import { renderPdf } from '../pdf.js';
 import { all, get } from '../db.js';
 import { istFavorit, toggleFavorit, merkeGeoeffnet } from '../merken.js';
 import { row } from './suche.js';
+import { paketInfo, gruppiere } from '../paket.js';
 
 export async function renderList(el) {
   const meds = (await all('medikamente')).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const gruppen = gruppiere(meds, await paketInfo());
   el.innerHTML = html`
     <div class="head"><h1>Medikamente</h1></div>
     ${meds.some((m) => m.rechner?.length) ? html`<a class="btn primary block" href="#/rechner">Dosisrechner</a>` : ''}
-    <div class="card list">
-      ${meds.length ? meds.map((m) => row({ kind: 'medikament', id: m.id, obj: m, title: m.name, sub: [m.wirkstoff, m.gruppe].filter(Boolean).join(' · ') }))
-        : html`<div class="empty">Noch keine Medikamente. Medikamentenkarten kommen aus einem Inhaltspaket (Mehr › Inhaltspakete).</div>`}
-    </div>`.s;
+    ${meds.length ? gruppen.map((g) => html`<div class="section-title">${g.name}${g.art === 'bereich' ? ' · mein Bereich' : ''}</div>
+      <div class="card list">${g.list.map((m) => row({ kind: 'medikament', id: m.id, obj: m, title: m.name, sub: [m.wirkstoff, m.gruppe].filter(Boolean).join(' · ') }))}</div>`)
+    : html`<div class="card list"><div class="empty">Noch keine Medikamente. Medikamentenkarten kommen aus einem Inhaltspaket (Mehr › Inhaltspakete).</div></div>`}`.s;
 }
 
 let gruppe = 'erw';

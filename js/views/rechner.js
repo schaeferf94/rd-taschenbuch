@@ -1,5 +1,6 @@
 import { html } from '../util.js';
-import { all, get } from '../db.js';
+import { all } from '../db.js';
+import { paketInfo, gruppiere } from '../paket.js';
 import { anwendbar, bereichText, rechneBolus, rechnePerfusor, passendeZeile, fmtMg, fmtMl, zahl } from '../rechner.js';
 
 // Gewicht/Alter nur für diese Sitzung (sessionStorage), nie in der Datenbank.
@@ -8,10 +9,12 @@ const ss = {
   set: (k, v) => (v == null || v === '' || isNaN(v) ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, String(v)))
 };
 const GRUPPE = { erw: 'Erwachsene', kind: 'Kinder', alle: 'alle' };
-const rng = (a, f) => (a[0] === a[1] ? f(a[0]) : `${f(a[0]).replace(/ \(.*\)$/, '')} – ${f(a[1])}`);
+const rng = (a, f) => (a[0] === a[1] ? f(a[0]) : `${f(a[0])} – ${f(a[1])}`);
 
 export async function render(el, medId) {
-  const meds = (await all('medikamente')).filter((m) => m.rechner?.length).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const info = await paketInfo();
+  const gruppen = gruppiere((await all('medikamente')).filter((m) => m.rechner?.length).sort((a, b) => a.name.localeCompare(b.name, 'de')), info);
+  const meds = gruppen.flatMap((g) => g.list);
   let kg = ss.get('rechnerKg'), alter = ss.get('rechnerAlter');
   let aktiv = medId || sessionStorage.getItem('rechnerMed') || meds[0]?.id;
   if (!meds.some((m) => m.id === aktiv)) aktiv = meds[0]?.id;
@@ -24,7 +27,8 @@ export async function render(el, medId) {
       <label class="field" style="flex:1"><span>Gewicht (kg)</span><input class="input" id="kg" type="number" inputmode="decimal" min="1" max="250" step="any" value="${kg ?? ''}" placeholder="z. B. 75"></label>
       <label class="field" style="flex:1"><span>Alter (Jahre, optional)</span><input class="input" id="alter" type="number" inputmode="numeric" min="0" max="120" step="1" value="${alter ?? ''}" placeholder="–"></label>
     </div>
-    ${meds.length ? html`<div class="chips" role="group" aria-label="Medikament">${meds.map((m) => html`<button type="button" class="chip" data-med="${m.id}" aria-pressed="${m.id === aktiv}">${m.name}</button>`)}</div>
+    ${meds.length ? html`${gruppen.map((g) => html`<div class="section-title" style="margin-bottom:-4px">${g.name}${g.art === 'bereich' ? ' · mein Bereich' : ''}</div>
+      <div class="chips" role="group" aria-label="Medikament ${g.name}">${g.list.map((m) => html`<button type="button" class="chip" data-med="${m.id}" aria-pressed="${m.id === aktiv}">${m.name}</button>`)}</div>`)}
       <div id="erg" style="display:flex;flex-direction:column;gap:12px"></div>`
     : html`<div class="card"><div class="empty">Kein Medikament mit Rechnerdaten. Rechnerwerte kommen aus einem Inhaltspaket (Mehr › Inhaltspakete).</div></div>`}`.s;
 
@@ -33,7 +37,7 @@ export async function render(el, medId) {
     if (!erg) return;
     const m = meds.find((x) => x.id === aktiv);
     erg.innerHTML = html`
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">${m.name}</h2><a href="#/med/${encodeURIComponent(m.id)}" style="color:var(--blue);font-size:15px">Karte ›</a></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">${m.name} <span class="tag">${info.get(m.paketId || '')?.name || ''}</span></h2><a href="#/med/${encodeURIComponent(m.id)}" style="color:var(--blue);font-size:15px">Karte ›</a></div>
       ${m.kiHervorgehoben ? html`<div class="danger-box"><div class="k">Hervorgehobene Kontraindikation</div><div class="v">${m.kiHervorgehoben}</div></div>` : ''}
       ${m.rechner.map((e) => eintrag(e, kg, alter))}`.s;
   };
@@ -71,10 +75,11 @@ function eintrag(e, kg, alter) {
     body = html`<div class="warn">Nicht anwendbar: ${probleme.join(', ')}.</div>`;
   } else {
     const r = rechneBolus(e, kg);
+    const f = e.einheit === 'ml' ? fmtMl : fmtMg;
     body = r ? html`
-      <div class="rz-big" style="font-size:28px">${rng(r.mg, fmtMg)}</div>
-      <div class="hint" style="padding:0">${r.weg}${r.gekappt != null ? ` → begrenzt auf Maximaldosis ${fmtMg(r.gekappt)}` : ''}</div>
-      ${r.gekappt != null ? html`<div class="warn">Maximaldosis erreicht: ${fmtMg(r.gekappt)}${r.max?.unterKg ? ` (unter ${r.max.unterKg} kg)` : ''}.</div>` : ''}
+      <div class="rz-big" style="font-size:28px">${rng(r.mg, f)}</div>
+      <div class="hint" style="padding:0">${r.weg}${r.gekappt != null ? ` → begrenzt auf Maximaldosis ${f(r.gekappt)}` : ''}</div>
+      ${r.gekappt != null ? html`<div class="warn">Maximaldosis erreicht: ${f(r.gekappt)}${r.max?.unterKg ? ` (unter ${r.max.unterKg} kg)` : ''}.</div>` : ''}
       <div class="rz-tab">${r.ml.map((x) => html`<div class="rz-row"><div style="flex:1">${x.zub.text}<div class="hint" style="padding:0">${zahl(x.zub.mgProMl, 3)} mg/ml · Quelle: ${x.zub.quelle || e.quelle}</div></div>
         <b class="rz-big">${rng(x.ml, fmtMl)}</b></div>`)}</div>` : html`<div class="warn">Keine passende Regel im Paket.</div>`;
   }

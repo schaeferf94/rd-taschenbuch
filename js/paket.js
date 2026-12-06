@@ -87,3 +87,17 @@ export const installBeispiel = (onProgress) => installPaket(beispielFiles(), onP
 export function beispielPaketBlob() {
   return new Blob([zipSync(beispielFiles())], { type: 'application/zip' });
 }
+
+// Reihenfolge: Bereichspaket (art "bereich") zuerst, dann Pakete mit Medikamenten, dann Nachschlage-Pakete.
+// Liefert Map paketId -> { name, art, rang }. Eigene Inhalte (ohne paketId) unter "".
+export async function paketInfo() {
+  const map = new Map([['', { name: 'Eigene Inhalte', art: 'eigen', rang: 3 }]]);
+  for (const p of await all('pakete')) map.set(p.id, { name: p.name, art: p.art || 'ausbildung', rang: p.art === 'bereich' ? 0 : p.art === 'nachschlagen' ? 2 : 1 });
+  return map;
+}
+export function gruppiere(items, info) {
+  const g = new Map();
+  for (const it of items) { const k = it.paketId || ''; if (!g.has(k)) g.set(k, []); g.get(k).push(it); }
+  return [...g.entries()].map(([k, list]) => ({ id: k, ...(info.get(k) || { name: k, rang: 2 }), list }))
+    .sort((a, b) => a.rang - b.rang || a.name.localeCompare(b.name, 'de'));
+}

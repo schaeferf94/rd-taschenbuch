@@ -3,7 +3,8 @@
 //            vonKg?, bisKg?, vonAlter?, bisAlter?            Anwendungsbereich (inklusive Grenzen)
 //            regeln:[{ bisKg?, mgProKg?: n|[von,bis], mg?: n|[von,bis] }]   erste passende Regel gilt
 //            max?:[{ unterKg?, mg }]                            erste passende Obergrenze gilt
-//            perfusor?:{ ugProKgMin? } | { ugMin:{start,von,bis} }
+//            perfusor?:{ ugProKgMin? } | { ugMin:{start,von,bis} } | { mlh:{von,bis} }
+//            einheit?:"ml"   Menge ist Volumen (z. B. Infusion): Regeln in ml bzw. ml/kg, keine Zubereitung
 //            zubereitungen:[{ text, mgProMl, quelle }], quelle, wiederholung?, hinweis?, abweichung?,
 //            tabelle?:{ titel, quelle, spalten[], zeilen[[...]] } }
 
@@ -47,7 +48,7 @@ export function rechneBolus(e, kg) {
   if (regel.mgProKg != null) {
     const [a, b] = [].concat(regel.mgProKg, regel.mgProKg).slice(0, 2);
     mg = [r3(a * kg), r3(b * kg)];
-    weg = `${a === b ? zahl(a, 4) : zahl(a, 4) + '–' + zahl(b, 4)} mg/kg × ${zahl(kg, 1)} kg`;
+    weg = `${a === b ? zahl(a, 4) : zahl(a, 4) + '–' + zahl(b, 4)} ${e.einheit === 'ml' ? 'ml' : 'mg'}/kg × ${zahl(kg, 1)} kg`;
   } else {
     mg = [].concat(regel.mg, regel.mg).slice(0, 2);
     weg = regel.bisKg != null ? `feste Dosis bis ${regel.bisKg} kg` : (e.regeln.length > 1 ? 'feste Dosis in diesem Gewichtsbereich' : 'feste Dosis');
@@ -69,6 +70,10 @@ export function rechnePerfusor(e, kg) {
   if (p.ugProKgMin != null) {
     if (kg == null) return null;
     raten.push({ name: `${zahl(p.ugProKgMin, 3)} µg/kg/min × ${zahl(kg, 1)} kg`, ugMin: r3(p.ugProKgMin * kg) });
+  }
+  if (p.mlh) {
+    const z = (e.zubereitungen || [])[0];
+    if (z) for (const [name, v] of [['Laufrate von', p.mlh.von], ['Laufrate bis', p.mlh.bis]]) raten.push({ name, ugMin: r3((v * z.mgProMl * 1000) / 60) });
   }
   if (p.ugMin) {
     raten.push({ name: 'Start', ugMin: p.ugMin.start });
