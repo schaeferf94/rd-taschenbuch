@@ -89,6 +89,8 @@ function eintrag(e, kg, alter) {
     ${kopf}${body}
     ${e.abweichung ? html`<div class="danger-box"><div class="k">Widerspruch zwischen Quellen</div><div class="v">${e.abweichung}</div></div>` : ''}
     ${e.hinweis ? html`<div class="hint" style="padding:0">${e.hinweis}</div>` : ''}
+    ${e.vergleich?.length ? html`<details><summary style="cursor:pointer;color:var(--text2);font-size:14px">Andere Quellen zum Vergleich (${e.vergleich.length})</summary>
+      ${e.vergleich.map((v) => html`<div class="hint" style="padding:2px 0"><b>${v.quelle}:</b> ${v.text}</div>`)}<div class="hint" style="padding:2px 0">Nur zur Information. Gerechnet wird mit der oben genannten Quelle.</div></details>` : ''}
     ${e.wiederholung ? html`<div class="hint" style="padding:0"><b>Wiederholung:</b> ${e.wiederholung}</div>` : ''}
     ${t ? html`<details${zi >= 0 ? ' open' : ''}><summary style="cursor:pointer;color:var(--blue);font-weight:600">Gegencheck: ${t.titel}</summary>
       <table class="rz-table"><thead><tr>${t.spalten.map((s) => html`<th>${s}</th>`)}</tr></thead>

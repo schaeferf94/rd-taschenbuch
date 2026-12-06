@@ -4,7 +4,7 @@ import { installBeispiel, importPaketFile, removePaket, beispielPaketBlob } from
 import { exportBackup, restoreBackup } from '../backup.js';
 import { pinConfig, setPin, removePin, updatePinOptions, checkPin, lockNow } from '../pin.js';
 
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.4.1';
 
 async function backupStatus() {
   const letztes = await getSetting('letztesBackup');

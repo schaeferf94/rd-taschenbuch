@@ -4,6 +4,7 @@
 //            regeln:[{ bisKg?, mgProKg?: n|[von,bis], mg?: n|[von,bis] }]   erste passende Regel gilt
 //            max?:[{ unterKg?, mg }]                            erste passende Obergrenze gilt
 //            perfusor?:{ ugProKgMin? } | { ugMin:{start,von,bis} } | { mlh:{von,bis} }
+//            vergleich?:[{ quelle, text }]   nur Anzeige (andere Quellen)
 //            einheit?:"ml"   Menge ist Volumen (z. B. Infusion): Regeln in ml bzw. ml/kg, keine Zubereitung
 //            zubereitungen:[{ text, mgProMl, quelle }], quelle, wiederholung?, hinweis?, abweichung?,
 //            tabelle?:{ titel, quelle, spalten[], zeilen[[...]] } }
