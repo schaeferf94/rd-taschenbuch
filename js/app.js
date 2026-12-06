@@ -74,15 +74,17 @@ async function start() {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     try {
       const reg = await navigator.serviceWorker.register('sw.js');
+      const meldeUpdate = (w) => { window.__updateBereit = w; window.dispatchEvent(new Event('app-update')); zeigeUpdateLeiste(w); };
+      if (reg.waiting && navigator.serviceWorker.controller) meldeUpdate(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const w = reg.installing;
         w && w.addEventListener('statechange', () => {
-          if (w.state === 'installed' && navigator.serviceWorker.controller) {
-            window.__updateBereit = w;
-            window.dispatchEvent(new Event('app-update'));
-          }
+          if (w.state === 'installed' && navigator.serviceWorker.controller) meldeUpdate(w);
         });
       });
+      // beim Zurückkehren in die App (iPhone: Home-Bildschirm) nach Updates schauen
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      reg.update().catch(() => {});
       // Nur bei einem Update neu laden, nicht beim allerersten Installieren
       const hatteController = !!navigator.serviceWorker.controller;
       let reloading = false;
@@ -91,3 +93,14 @@ async function start() {
   }
 }
 start();
+
+// Update-Leiste auf jedem Bildschirm
+function zeigeUpdateLeiste(w) {
+  if (document.getElementById('updLeiste')) return;
+  const d = document.createElement('div');
+  d.id = 'updLeiste';
+  d.setAttribute('role', 'status');
+  d.innerHTML = '<span>Neue Version verfügbar</span><button type="button" class="btn primary">Aktualisieren</button>';
+  d.querySelector('button').onclick = () => { d.querySelector('button').disabled = true; w.postMessage('skipWaiting'); };
+  document.body.appendChild(d);
+}
